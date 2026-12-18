@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "reports": [
+    {
+      "configType": "OkApConfig",
+      "displayName": "ok-ap",
+      "archivePrefix": "okap",
+      "installationPathField": "RootPath",
+      "installationFiles": ["data/apps/ok-ap/working/logs/ok-script.log"],
+      "recentInstallationFiles": [
+        {
+          "directory": "data/apps/ok-ap/working/logs",
+          "archiveDirectory": "logs",
+          "prefix": "ok-script.log.",
+          "dateSuffix": "yyyy-mm-dd",
+          "order": "modified",
+          "limit": 3
+        }
+      ],
+      "hostHistory": "recent-failures",
+      "preserveInstallationPaths": true
+    }
+  ]
+}

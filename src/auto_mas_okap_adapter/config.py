@@ -1,0 +1,85 @@
+from datetime import date
+from typing import Annotated, Literal
+
+from auto_mas_core import (
+    AccountGameBinding,
+    ConfigCollection,
+    ConfigGroup,
+    FilePath,
+    FolderPath,
+    GameBinding,
+    ScriptEntry,
+    UiVisibility,
+    UserEntry,
+    collection,
+    select,
+    ui,
+    ui_visibility,
+)
+from auto_mas_core.host.config import legacy
+from pydantic import Field
+
+
+class OkApUserConfig(UserEntry):
+    game: Annotated[AccountGameBinding, ui(visibility=UiVisibility.HIDE)] = Field(
+        default_factory=AccountGameBinding
+    )
+
+    class Info(UserEntry.Info):
+        config_path: Annotated[str, ui(visibility=UiVisibility.HIDE)] = ""
+        if_quick_config: Annotated[bool, ui(visibility=UiVisibility.HIDE)] = False
+        proxy_status: Annotated[str, ui(visibility=UiVisibility.DISABLE)] = ""
+        last_result: Annotated[str, ui(visibility=UiVisibility.DISABLE)] = ""
+        usage_day: Annotated[date | None, ui(visibility=UiVisibility.HIDE)] = None
+        usage_count: Annotated[int, ui(visibility=UiVisibility.HIDE)] = 0
+
+    class Hooks(ConfigGroup):
+        before: FilePath = Field(default=None, description="账号运行前脚本")
+        after: FilePath = Field(default=None, description="账号运行后脚本")
+
+    class Notify(UserEntry.Notify):
+        details: Annotated[Literal["关闭", "逐条", "汇总"], select()] = Field(
+            default="汇总", description="任务详情"
+        )
+
+    info: Info = Field(default_factory=Info)
+    hooks: Hooks = Field(default_factory=Hooks, description="账号前后置脚本")
+    notify: Notify = Field(default_factory=Notify)
+
+    @ui_visibility("info.mode")
+    def _hide_mode(self) -> UiVisibility:
+        # Keep the host enum and its migration for old Chinese mode values.
+        return UiVisibility.HIDE
+
+    @ui_visibility("info.plan_id")
+    def _hide_plan(self) -> UiVisibility:
+        return UiVisibility.HIDE
+
+
+class OkApConfig(ScriptEntry):
+    game: Annotated[GameBinding, ui(visibility=UiVisibility.HIDE)] = Field(
+        default_factory=GameBinding
+    )
+
+    class ScriptInfo(ScriptEntry.Info):
+        name: str = "ok-ap"
+
+    class Installation(ConfigGroup):
+        # Electron's issue report collector discovers this path in persisted Info.RootPath.
+        RootPath: Annotated[FolderPath, legacy(group="info", name="root_path")] = Field(
+            default=None, description="ok-ap 安装目录"
+        )
+
+    class Run(ConfigGroup):
+        timeout_minutes: int = Field(
+            default=120, ge=1, le=1440, description="运行时限（分钟）"
+        )
+        retries: int = Field(default=0, ge=0, le=5, description="失败重试次数")
+        daily_limit: int = Field(
+            default=0, ge=0, le=99, description="账号每日运行上限（0 为不限）"
+        )
+
+    info: ScriptInfo = Field(default_factory=ScriptInfo)
+    Info: Installation = Field(default_factory=Installation, description="安装设置")
+    run: Run = Field(default_factory=Run, description="运行设置")
+    users: ConfigCollection[OkApUserConfig] = collection(OkApUserConfig)

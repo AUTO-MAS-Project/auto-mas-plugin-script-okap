@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auto-mas-okap-adapter"
+version = "0.3.0.dev1"
+description = "Schedule ok-ap daily runs in AUTO-MAS"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = ["auto-mas-plugin", "auto-mas-id:okap_adapter"]
+dependencies = ["auto-mas-core==5.10.0b2.dev6"]
+
+[project.urls]
+Documentation = "https://doc.auto-mas.top/developer/plugins/script-adapters/"
+Upstream = "https://github.com/longer-sausage/ok-ap"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+auto_mas_okap_adapter = ["i18n/*.json", "issue-report.json"]
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
