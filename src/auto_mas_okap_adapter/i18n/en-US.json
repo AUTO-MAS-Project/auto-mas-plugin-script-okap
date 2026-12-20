@@ -1,0 +1,20 @@
+{
+  "plugins.okap_adapter.config.info.label": "Basic information",
+  "plugins.okap_adapter.config.info.name.label": "Name",
+  "plugins.okap_adapter.config.info.enabled.label": "Enable account",
+  "plugins.okap_adapter.config.run.label": "Run settings",
+  "plugins.okap_adapter.config.run.timeout_minutes.label": "Run timeout (minutes)",
+  "plugins.okap_adapter.config.Info.label": "Installation",
+  "plugins.okap_adapter.config.Info.RootPath.label": "ok-ap installation folder",
+  "plugins.okap_adapter.config.run.retries.label": "Retries after failure",
+  "plugins.okap_adapter.config.run.daily_limit.label": "Daily runs per account (0 for unlimited)",
+  "plugins.okap_adapter.config.info.proxy_status.label": "Runs today",
+  "plugins.okap_adapter.config.info.last_result.label": "Last result",
+  "plugins.okap_adapter.config.hooks.label": "Account scripts",
+  "plugins.okap_adapter.config.hooks.before.label": "Before run",
+  "plugins.okap_adapter.config.hooks.after.label": "After run",
+  "plugins.okap_adapter.config.notify.details.label": "Task details",
+  "plugins.okap_adapter.config.notify.details.options.关闭": "Off",
+  "plugins.okap_adapter.config.notify.details.options.逐条": "Individual entries",
+  "plugins.okap_adapter.config.notify.details.options.汇总": "Summary"
+}
