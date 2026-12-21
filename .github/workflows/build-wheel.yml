@@ -218,6 +218,8 @@ jobs:
           if ($wheels.Count -ne 1) { throw '应恰好下载一个已构建的 wheel' }
           uv pip install --no-deps --python host/.venv/Scripts/python.exe $wheels[0].FullName
           $hostRoot = (Resolve-Path host).Path
+          $env:AUTO_MAS_HOST_SOURCE = $hostRoot
+          $env:OKAP_TEST_INSTALLED_WHEEL = '1'
           $sdkRoot = Join-Path $hostRoot 'plugins/auto_mas_core/src'
           $env:PYTHONPATH = ($hostRoot, $sdkRoot) -join [IO.Path]::PathSeparator
           uv run --project host --frozen --no-sync python -m pytest tests -q
