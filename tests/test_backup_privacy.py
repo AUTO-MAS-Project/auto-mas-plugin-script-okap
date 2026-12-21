@@ -21,7 +21,7 @@ def pool(tmp_path, monkeypatch):
     monkeypatch.setattr(Config, "data_path", tmp_path / "mas")
     monkeypatch.setattr(OkApInstallation, "ensure_idle", AsyncMock())
     monkeypatch.setattr(OkApInstallation, "validate", lambda _: None)
-    config = SimpleNamespace(Info=SimpleNamespace(RootPath=install.root))
+    config = SimpleNamespace(info=SimpleNamespace(root_path=install.root))
     return restore.build_restore_service(
         RestoreContext(Config, config, "fixture"), [RESTORE_POOL]
     ), install
@@ -69,7 +69,12 @@ async def test_restore_refuses_linked_native_tree(pool, tmp_path):
     try:
         alias.symlink_to(target, target_is_directory=True)
     except OSError as error:
-        pytest.skip(f"directory symlinks unavailable: {error}")
+        if getattr(error, "winerror", None) != 1314:
+            pytest.skip(f"directory symlinks unavailable: {error}")
+        # Windows without developer mode still supports directory junctions.
+        import _winapi
+
+        _winapi.CreateJunction(str(target), str(alias))
     with pytest.raises(ValueError):
         await service.restore("native", ts)
     assert sentinel.read_bytes() == b"unchanged"

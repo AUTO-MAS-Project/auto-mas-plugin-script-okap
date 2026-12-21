@@ -11,6 +11,7 @@ from auto_mas_core import (
     UserEntry,
     UserExpander,
 )
+from auto_mas_core.execution_session import is_worker
 from auto_mas_core.host.core_notify_task_content import build_script_statistics_payload
 from auto_mas_core.host.models_schema import HistoryWrite
 from auto_mas_core.host.services import execute_script_task
@@ -20,6 +21,7 @@ from auto_mas_core.utils import get_logger, sanitize_log_message
 
 from .backup import snapshot
 from .config import OkApConfig, OkApUserConfig
+from .history import attach_replay
 from .runtime import INSTALLATION_LOCK, DailyResult, OkApInstallation
 
 logger = get_logger("ok-ap 专项")
@@ -92,7 +94,7 @@ class OkApWorker(AutoProxyWorker):
 
     async def main_logic(self) -> None:
         config = self.expander.script_config
-        root = config.Info.RootPath
+        root = config.info.root_path
         if root is None:
             raise ValueError("请选择 ok-ap 安装目录（包含 data 文件夹的目录）")
 
@@ -155,7 +157,9 @@ class OkApWorker(AutoProxyWorker):
                 nodes=self.result.nodes, close_reason="complete"
             )
             detail_mode = (
-                self.settings.notify.details if self.settings is not None else "汇总"
+                self.settings.notify.push_log_mode
+                if self.settings is not None
+                else "汇总"
             )
             details = _details(self.result, detail_mode)
             history_details = _details(self.result, "逐条")
@@ -177,6 +181,12 @@ class OkApWorker(AutoProxyWorker):
                 logs="\n".join((*self.logs, message, *history_details)),
             )
         ]
+        if (
+            history_status == "error"
+            and self.expander.script_config.run.failure_replay_enabled
+            and not is_worker()
+        ):
+            await attach_replay(records[0])
         await self.expander.history.save_user_history(
             records, script=self.script_info, user=user
         )

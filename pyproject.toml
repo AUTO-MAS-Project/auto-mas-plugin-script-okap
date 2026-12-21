@@ -14,6 +14,7 @@ keywords = ["auto-mas-plugin", "auto-mas-id:okap_adapter"]
 dependencies = ["auto-mas-core==5.10.0b2.dev6"]
 
 [project.urls]
+Repository = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-script-okap"
 Documentation = "https://doc.auto-mas.top/developer/plugins/script-adapters/"
 Upstream = "https://github.com/longer-sausage/ok-ap"
 
