@@ -61,7 +61,7 @@ async def test_discovery_and_declarative_setup():
     script = OkApConfig.build()
     await script.activate()
     hints = script.model_dump(context={"audience": "api"})["ui"]["hints"]
-    root = next(field for field in hints["Info"] if field["field"] == "RootPath")
+    root = next(field for field in hints["info"] if field["field"] == "root_path")
     assert root["path_kind"] == "folder"
     assert script.run.timeout_minutes == 120
     rules = installed_issue_report_rules(
@@ -102,9 +102,9 @@ async def test_daily_result_reaches_task_tree(
         info={"root_path": installation.root}, run={"timeout_minutes": 17}
     )
     await config.activate()
-    assert config.Info.RootPath == installation.root
+    assert config.info.root_path == installation.root
     stored = config.model_dump(mode="json", context={"audience": "persist"})
-    assert stored["Info"]["RootPath"] == str(installation.root)
+    assert stored["info"]["root_path"] == str(installation.root)
     expander = PLUGIN.decl.expander_class(script, config)
     expander.history = AsyncMock()
     worker = expander.build_worker(script.users[uid], None)
@@ -194,11 +194,11 @@ async def test_hooks_retry_and_daily_limit(installation, tmp_path, monkeypatch):
     before.touch()
     after.touch()
     account = OkApUserConfig.build(
-        hooks={"before": before, "after": after}, notify={"details": "汇总"}
+        hooks={"before": before, "after": after}, notify={"push_log_mode": "汇总"}
     )
     await account.activate()
     config = OkApConfig.build(
-        Info={"RootPath": installation.root}, run={"retries": 1, "daily_limit": 1}
+        info={"root_path": installation.root}, run={"retries": 1, "daily_limit": 1}
     )
     await config.activate()
     timeline = []
@@ -276,7 +276,7 @@ async def test_native_archive_and_restore_use_host_service(
     installation, tmp_path, monkeypatch
 ):
     monkeypatch.setattr(Config, "data_path", tmp_path / "mas-data")
-    config = OkApConfig.build(Info={"RootPath": installation.root})
+    config = OkApConfig.build(info={"root_path": installation.root})
     await config.activate()
     ctx = RestoreContext(Config, config, "okap")
     service = build_restore_service(ctx, list(PLUGIN.decl.restore_pools))

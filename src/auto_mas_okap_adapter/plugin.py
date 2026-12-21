@@ -20,7 +20,7 @@ def execution_session_check(
         sys.platform == "win32"
         and context.session.kind == "child_session"
         and isinstance(config, OkApConfig)
-        and config.Info.RootPath is not None
+        and config.info.root_path is not None
         and is_admin()
     ):
         return None
@@ -28,6 +28,7 @@ def execution_session_check(
 
 
 class OkApAdapterPlugin(ScriptAdapterPlugin):
+    wants = ("obs.save_replay",)
     script_type_key = "OkAp"
     decl = ScriptTypeDecl(
         script_type=OkApConfig,

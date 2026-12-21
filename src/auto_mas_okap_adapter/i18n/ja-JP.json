@@ -1,11 +1,10 @@
 {
-  "plugins.okap_adapter.config.info.label": "基本情報",
+  "plugins.okap_adapter.config.info.label": "インストール設定",
   "plugins.okap_adapter.config.info.name.label": "名前",
   "plugins.okap_adapter.config.info.enabled.label": "アカウントを有効にする",
   "plugins.okap_adapter.config.run.label": "実行設定",
   "plugins.okap_adapter.config.run.timeout_minutes.label": "実行時間の上限（分）",
-  "plugins.okap_adapter.config.Info.label": "インストール設定",
-  "plugins.okap_adapter.config.Info.RootPath.label": "ok-ap のインストール先",
+  "plugins.okap_adapter.config.info.root_path.label": "ok-ap のインストール先",
   "plugins.okap_adapter.config.run.retries.label": "失敗時の再試行回数",
   "plugins.okap_adapter.config.run.daily_limit.label": "アカウントの日次実行上限（0 は無制限）",
   "plugins.okap_adapter.config.info.proxy_status.label": "本日の実行回数",
@@ -13,8 +12,9 @@
   "plugins.okap_adapter.config.hooks.label": "アカウント用スクリプト",
   "plugins.okap_adapter.config.hooks.before.label": "実行前のスクリプト",
   "plugins.okap_adapter.config.hooks.after.label": "実行後のスクリプト",
-  "plugins.okap_adapter.config.notify.details.label": "タスクの詳細",
-  "plugins.okap_adapter.config.notify.details.options.关闭": "オフ",
-  "plugins.okap_adapter.config.notify.details.options.逐条": "個別",
-  "plugins.okap_adapter.config.notify.details.options.汇总": "概要"
+  "plugins.okap_adapter.config.notify.push_log_mode.label": "タスクの詳細",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.关闭": "オフ",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.逐条": "個別",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.汇总": "概要",
+  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失敗時に OBS リプレイを保存"
 }

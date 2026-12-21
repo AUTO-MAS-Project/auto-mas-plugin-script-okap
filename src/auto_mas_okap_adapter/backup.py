@@ -103,7 +103,7 @@ def _managed_backup_files(backup: Path) -> dict[str, Path]:
 
 
 def _installation(ctx: RestoreContext) -> OkApInstallation | None:
-    path = ctx.script_config.Info.RootPath
+    path = ctx.script_config.info.root_path
     return OkApInstallation(path) if path is not None else None
 
 

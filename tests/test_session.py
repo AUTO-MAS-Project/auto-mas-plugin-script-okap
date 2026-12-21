@@ -14,7 +14,7 @@ async def test_execution_session_capability(tmp_path, monkeypatch):
     # Discovery may reload the package; exercise the currently loaded declaration.
     plugin = import_module("auto_mas_okap_adapter.plugin")
     monkeypatch.setattr(sys, "platform", "win32")
-    config = plugin.OkApConfig.build(Info={"RootPath": tmp_path})
+    config = plugin.OkApConfig.build(info={"root_path": tmp_path})
 
     def context(ref):
         return ExecutionSessionCheckContext(ExecutionSessionSpec.resolve(ref))

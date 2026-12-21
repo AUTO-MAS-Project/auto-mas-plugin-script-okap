@@ -1,11 +1,10 @@
 {
-  "plugins.okap_adapter.config.info.label": "基本信息",
+  "plugins.okap_adapter.config.info.label": "安装设置",
   "plugins.okap_adapter.config.info.name.label": "名称",
   "plugins.okap_adapter.config.info.enabled.label": "启用账号",
   "plugins.okap_adapter.config.run.label": "运行设置",
   "plugins.okap_adapter.config.run.timeout_minutes.label": "运行时限（分钟）",
-  "plugins.okap_adapter.config.Info.label": "安装设置",
-  "plugins.okap_adapter.config.Info.RootPath.label": "ok-ap 安装目录",
+  "plugins.okap_adapter.config.info.root_path.label": "ok-ap 安装目录",
   "plugins.okap_adapter.config.run.retries.label": "失败重试次数",
   "plugins.okap_adapter.config.run.daily_limit.label": "账号每日运行上限（0 为不限）",
   "plugins.okap_adapter.config.info.proxy_status.label": "今日运行次数",
@@ -13,8 +12,9 @@
   "plugins.okap_adapter.config.hooks.label": "账号前后置脚本",
   "plugins.okap_adapter.config.hooks.before.label": "运行前脚本",
   "plugins.okap_adapter.config.hooks.after.label": "运行后脚本",
-  "plugins.okap_adapter.config.notify.details.label": "任务详情",
-  "plugins.okap_adapter.config.notify.details.options.关闭": "关闭",
-  "plugins.okap_adapter.config.notify.details.options.逐条": "逐条",
-  "plugins.okap_adapter.config.notify.details.options.汇总": "汇总"
+  "plugins.okap_adapter.config.notify.push_log_mode.label": "任务详情",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.关闭": "关闭",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.逐条": "逐条",
+  "plugins.okap_adapter.config.notify.push_log_mode.options.汇总": "汇总",
+  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失败时保存 OBS 回放"
 }

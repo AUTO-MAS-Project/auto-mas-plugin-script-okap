@@ -39,9 +39,9 @@ async def test_host_dispatch_passes_device_and_records_native_failure(
     script = task.scripts[sid]
     uid = script.users.add(TaskUserItem, payload={"info": {"user_id": "default"}})
     await script.users.commit()
-    config = OkApConfig.build(Info={"RootPath": install.root})
+    config = OkApConfig.build(info={"root_path": install.root})
     await config.activate()
-    assert config.Info.RootPath == install.root
+    assert config.info.root_path == install.root
     expander = PLUGIN.decl.expander_class(script, config, device=None)
     expander.history = AsyncMock()
 
@@ -77,7 +77,12 @@ def test_rejects_report_directory_redirected_outside_the_native_workspace(tmp_pa
     try:
         reports.symlink_to(outside, target_is_directory=True)
     except OSError as exc:
-        pytest.skip(f"directory symlinks are not available on this platform: {exc}")
+        if getattr(exc, "winerror", None) != 1314:
+            pytest.skip(f"directory symlinks are not available on this platform: {exc}")
+        # Windows without developer mode still supports directory junctions.
+        import _winapi
+
+        _winapi.CreateJunction(str(outside), str(reports))
     # No external file has to exist (and none may be opened) to reject this location.
     summary = "2026-12-07 03:02:27,769 INFO TaskExecutor DailyTask:日常执行情况汇总已创建（未打开）: "
     with pytest.raises(RuntimeError, match="汇总路径无效"):

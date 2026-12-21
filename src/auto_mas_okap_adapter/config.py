@@ -38,9 +38,12 @@ class OkApUserConfig(UserEntry):
         after: FilePath = Field(default=None, description="账号运行后脚本")
 
     class Notify(UserEntry.Notify):
-        details: Annotated[Literal["关闭", "逐条", "汇总"], select()] = Field(
-            default="汇总", description="任务详情"
-        )
+        if_send_statistic: bool = Field(default=False, description="是否发送统计信息")
+        push_log_mode: Annotated[
+            Literal["关闭", "逐条", "汇总"],
+            select(),
+            legacy(group="notify", name="details"),
+        ] = Field(default="汇总", description="任务详情")
 
     info: Info = Field(default_factory=Info)
     hooks: Hooks = Field(default_factory=Hooks, description="账号前后置脚本")
@@ -64,13 +67,14 @@ class OkApConfig(ScriptEntry):
     class ScriptInfo(ScriptEntry.Info):
         name: str = "ok-ap"
 
-    class Installation(ConfigGroup):
-        # Electron's issue report collector discovers this path in persisted Info.RootPath.
-        RootPath: Annotated[FolderPath, legacy(group="info", name="root_path")] = Field(
+        root_path: Annotated[FolderPath, legacy(group="Info", name="RootPath")] = Field(
             default=None, description="ok-ap 安装目录"
         )
 
     class Run(ConfigGroup):
+        failure_replay_enabled: bool = Field(
+            default=False, description="失败时保存 OBS 回放"
+        )
         timeout_minutes: int = Field(
             default=120, ge=1, le=1440, description="运行时限（分钟）"
         )
@@ -80,6 +84,6 @@ class OkApConfig(ScriptEntry):
         )
 
     info: ScriptInfo = Field(default_factory=ScriptInfo)
-    Info: Installation = Field(default_factory=Installation, description="安装设置")
+
     run: Run = Field(default_factory=Run, description="运行设置")
     users: ConfigCollection[OkApUserConfig] = collection(OkApUserConfig)
