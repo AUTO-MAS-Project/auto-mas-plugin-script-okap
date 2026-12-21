@@ -1,5 +1,6 @@
 import os
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,11 +15,17 @@ if not (host / "plugins/auto_mas_core/src").is_dir():
         "Set AUTO_MAS_HOST_SOURCE to a compatible AUTO-MAS checkout."
     )
 
-sys.path[:0] = [
-    str(project / "src"),
-    str(host),
-    str(host / "plugins/auto_mas_core/src"),
-]
+sys.path[:0] = [str(host), str(host / "plugins/auto_mas_core/src")]
+if os.environ.get("OKAP_TEST_INSTALLED_WHEEL") == "1":
+    spec = find_spec("auto_mas_okap_adapter")
+    if (
+        not spec
+        or not spec.origin
+        or Path(spec.origin).resolve().is_relative_to(project / "src")
+    ):
+        raise pytest.UsageError("Expected the installed OK-AP wheel.")
+else:
+    sys.path.insert(0, str(project / "src"))
 
 
 def pytest_sessionstart(session):
