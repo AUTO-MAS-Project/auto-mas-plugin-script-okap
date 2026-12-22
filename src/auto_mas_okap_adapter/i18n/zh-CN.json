@@ -16,5 +16,14 @@
   "plugins.okap_adapter.config.notify.push_log_mode.options.关闭": "关闭",
   "plugins.okap_adapter.config.notify.push_log_mode.options.逐条": "逐条",
   "plugins.okap_adapter.config.notify.push_log_mode.options.汇总": "汇总",
-  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失败时保存 OBS 回放"
+  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失败时保存 OBS 回放",
+  "plugins.okap_adapter.config.hooks.before.tip": "在此账号运行前执行的脚本。",
+  "plugins.okap_adapter.config.hooks.after.tip": "在此账号运行后执行的脚本。",
+  "plugins.okap_adapter.config.notify.if_send_statistic.tip": "在通知中发送运行统计。",
+  "plugins.okap_adapter.config.notify.push_log_mode.tip": "不发送任务详情、逐条发送，或汇总后发送。",
+  "plugins.okap_adapter.config.info.root_path.tip": "选择 ok-ap 的安装目录。",
+  "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "任务失败时保存 OBS 回放。",
+  "plugins.okap_adapter.config.run.timeout_minutes.tip": "单次运行的时限，单位为分钟。",
+  "plugins.okap_adapter.config.run.retries.tip": "任务失败后最多重试的次数。",
+  "plugins.okap_adapter.config.run.daily_limit.tip": "每个账号每天最多运行的次数；0 表示不限。"
 }

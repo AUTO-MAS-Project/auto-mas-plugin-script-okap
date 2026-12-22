@@ -16,5 +16,14 @@
   "plugins.okap_adapter.config.notify.push_log_mode.options.关闭": "オフ",
   "plugins.okap_adapter.config.notify.push_log_mode.options.逐条": "個別",
   "plugins.okap_adapter.config.notify.push_log_mode.options.汇总": "概要",
-  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失敗時に OBS リプレイを保存"
+  "plugins.okap_adapter.config.run.failure_replay_enabled.label": "失敗時に OBS リプレイを保存",
+  "plugins.okap_adapter.config.hooks.before.tip": "このアカウントの実行前に呼び出すスクリプトです。",
+  "plugins.okap_adapter.config.hooks.after.tip": "このアカウントの実行後に呼び出すスクリプトです。",
+  "plugins.okap_adapter.config.notify.if_send_statistic.tip": "通知に実行統計を含めます。",
+  "plugins.okap_adapter.config.notify.push_log_mode.tip": "タスクの詳細を送信しない、個別に送信する、またはまとめて送信するかを選択します。",
+  "plugins.okap_adapter.config.info.root_path.tip": "ok-ap のインストール先フォルダーを選択します。",
+  "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "タスクが失敗した場合に OBS のリプレイを保存します。",
+  "plugins.okap_adapter.config.run.timeout_minutes.tip": "1 回の実行の制限時間を分単位で指定します。",
+  "plugins.okap_adapter.config.run.retries.tip": "タスクの失敗後に再試行する最大回数です。",
+  "plugins.okap_adapter.config.run.daily_limit.tip": "アカウントごとの 1 日の最大実行回数です。0 は無制限です。"
 }
