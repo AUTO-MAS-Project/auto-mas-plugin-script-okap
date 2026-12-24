@@ -19,11 +19,11 @@
   "plugins.okap_adapter.config.run.failure_replay_enabled.label": "Save OBS replay on failure",
   "plugins.okap_adapter.config.hooks.before.tip": "Script to run before this account starts.",
   "plugins.okap_adapter.config.hooks.after.tip": "Script to run after this account finishes.",
-  "plugins.okap_adapter.config.notify.if_send_statistic.tip": "Include run statistics in notifications.",
+  "plugins.okap_adapter.config.notify.if_send_statistic.tip": "Send this account's result to its notification channels after each run. When off, this account receives no notifications.",
   "plugins.okap_adapter.config.notify.push_log_mode.tip": "Omit task details, send them individually, or send a summary.",
   "plugins.okap_adapter.config.info.root_path.tip": "Choose the directory where ok-ap is installed.",
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "Save an OBS replay if the task fails.",
-  "plugins.okap_adapter.config.run.timeout_minutes.tip": "Time limit in minutes for one run.",
+  "plugins.okap_adapter.config.run.timeout_minutes.tip": "Total time limit in minutes for this account's run, including all retries.",
   "plugins.okap_adapter.config.run.retries.tip": "Maximum number of retries after a failed task.",
   "plugins.okap_adapter.config.run.daily_limit.tip": "Maximum runs per account per day; 0 means unlimited."
 }
