@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-okap-adapter"
-version = "1.0.2"
+version = "1.0.3"
 description = "Schedule ok-ap daily runs in AUTO-MAS"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "AGPL-3.0-or-later"
 license-files = ["LICENSE"]
 keywords = ["auto-mas-plugin", "auto-mas-id:okap_adapter"]
-dependencies = ["auto-mas-core==5.10.0b3"]
+dependencies = ["auto-mas-core==5.10.0b4"]
 
 [project.urls]
 Repository = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-script-okap"
