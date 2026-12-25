@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AUTO-MAS-Project/AUTO-MAS
-          ref: 406616aed2e918c3adfd737db54084d7adf0f58b # sdk/v5.10.0b2
+          ref: e59052e1d9f69544faa0b96616f887d3950a4a87 # sdk/v5.10.0b2
           path: host
           persist-credentials: false
       - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
