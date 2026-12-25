@@ -26,7 +26,13 @@ from .runtime import INSTALLATION_LOCK, DailyResult, OkApInstallation
 
 logger = get_logger("ok-ap 专项")
 _TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
-_LABELS = {"success": "成功", "failed": "失败", "skipped": "跳过"}
+_LABELS = {
+    "success": "成功",
+    "failed": "失败",
+    "warning": "已中止",
+    "skipped": "跳过",
+    "info": "未处理",
+}
 
 
 def _details(result: DailyResult, mode: str) -> tuple[str, ...]:

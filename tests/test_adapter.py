@@ -309,3 +309,105 @@ async def test_native_archive_and_restore_use_host_service(
     assert "private" in account.read_text(encoding="utf-8")
     assert side_file.read_text(encoding="utf-8") == "preserved"
     assert len(await service.list("native")) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("stopped_state", "stopped_heading", "pending_heading", "first", "second", "third"),
+    [
+        ("已中止", "已中止任务:", "未处理任务:", "家园每日", "委托每日", "每日收菜"),
+        ("已中止", "已中止任務:", "未處理任務:", "家園每日", "每日委託", "每日收菜"),
+        (
+            "Stopped",
+            "Stopped tasks:",
+            "Unprocessed tasks:",
+            "Home Daily",
+            "Commission Daily",
+            "Daily Claim",
+        ),
+        (
+            "中止",
+            "中止したタスク:",
+            "未処理のタスク:",
+            "農園デイリー",
+            "デイリー依頼",
+            "デイリー報酬受け取り",
+        ),
+        (
+            "중단됨",
+            "중단된 작업:",
+            "미처리 작업:",
+            "홈 데일리",
+            "의뢰 데일리",
+            "일일 보상 수령",
+        ),
+    ],
+    ids=["zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR"],
+)
+@pytest.mark.parametrize("stopped", [True, False])
+async def test_native_interruption_details(
+    installation,
+    monkeypatch,
+    stopped_state,
+    stopped_heading,
+    pending_heading,
+    first,
+    second,
+    third,
+    stopped,
+):
+    # Labels and translated task names are from native ok-ap v0.11.7
+    # daily_summary.py and i18n_src/{daily,game_text,home}.json.
+    # The status prefix and original three section headers remain Chinese.
+    state = stopped_state if stopped else "异常结束"
+
+    async def run_cli(*args, **options):
+        path = write_summary(installation, state)
+        path.write_text(
+            "\n".join(
+                [
+                    "日常任务执行情况汇总",
+                    "=" * 50,
+                    f"执行状态: {state}",
+                    "",
+                    "成功任务:",
+                    f"  {first}",
+                    "",
+                    "失败任务:",
+                    f"  {'无' if stopped else second}",
+                    "",
+                    stopped_heading,
+                    f"  {second if stopped else '无'}",
+                    "",
+                    "跳过任务:",
+                    "  无",
+                    "",
+                    pending_heading,
+                    f"  {third}",
+                    "",
+                ]
+            ),
+            encoding="utf-8",
+        )
+        return ProcessResult(
+            summary_line(path.relative_to(installation.work_dir)), "", 0
+        )
+
+    monkeypatch.setattr(runtime.ProcessRunner, "run_process", run_cli)
+    result = await installation.run_daily(120)
+    assert result.state == ("已中止" if stopped else "异常结束")
+    middle_status = "warning" if stopped else "failed"
+    middle_type = "一键日常 · 已中止" if stopped else "一键日常"
+    assert [(node.status, node.text, node.node_type) for node in result.nodes] == [
+        ("success", first, "一键日常"),
+        (middle_status, second, middle_type),
+        ("info", third, "一键日常 · 未处理"),
+    ]
+    expected_details = (
+        f"成功：{first}",
+        f"{'已中止' if stopped else '失败'}：{second}",
+        f"未处理：{third}",
+    )
+    assert workers._details(result, "逐条") == expected_details
+    assert workers._details(result, "汇总") == expected_details
+    assert workers._details(result, "关闭") == ()

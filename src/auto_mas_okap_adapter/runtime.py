@@ -16,12 +16,33 @@ _SUMMARY_LINE = re.compile(
     r"日常执行情况汇总已创建(?:并打开|（未打开）): ([^\r\n]+)\r?$",
     re.MULTILINE,
 )
-_STATUS_LINE = re.compile(r"执行状态:\s*(完成|部分失败|异常结束|未开始)")
+# The additional stopped states and section labels are from ok-ap v0.11.7
+# i18n_src/daily.json. Earlier reports still use the Chinese labels.
+_STATUS_LINE = re.compile(
+    r"执行状态:\s*(完成|部分失败|异常结束|未开始|已中止|Stopped|中止|중단됨)"
+)
+_STOPPED_STATES = {"已中止", "Stopped", "中止", "중단됨"}
 _START_ERROR = re.compile(
     r"^\d{4}-\d{2}-\d{2} \S+ ERROR \S+ ok:start error\b", re.MULTILINE
 )
 INSTALLATION_LOCK = asyncio.Lock()
-_SECTIONS = {"成功任务:": "success", "失败任务:": "failed", "跳过任务:": "skipped"}
+_SECTIONS = {
+    "成功任务:": "success",
+    "失败任务:": "failed",
+    "跳过任务:": "skipped",
+    "已中止任务:": "warning",
+    "已中止任務:": "warning",
+    "Stopped tasks:": "warning",
+    "中止したタスク:": "warning",
+    "중단된 작업:": "warning",
+    "未处理任务:": "info",
+    "未處理任務:": "info",
+    "Unprocessed tasks:": "info",
+    "未処理のタスク:": "info",
+    "미처리 작업:": "info",
+}
+# The SDK exposes warning/info, but no stopped/unprocessed display statuses.
+_NODE_TYPES = {"warning": "一键日常 · 已中止", "info": "一键日常 · 未处理"}
 
 
 @dataclass(frozen=True)
@@ -146,8 +167,9 @@ class OkApInstallation:
                             sequence=len(nodes) + 1,
                             source="file",
                             status=outcome,
-                            node_type="一键日常",
+                            node_type=_NODE_TYPES.get(outcome, "一键日常"),
                             text=sanitize_log_message(name)[:256],
                         )
                     )
-            return DailyResult(status[1], tuple(nodes))
+            state = "已中止" if status[1] in _STOPPED_STATES else status[1]
+            return DailyResult(state, tuple(nodes))
