@@ -4,7 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
   push:
-    branches: [main, master, dev]
+    # 覆盖原独立检查的分支推送，发行标签由 publish.yml 复用同一构建。
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
