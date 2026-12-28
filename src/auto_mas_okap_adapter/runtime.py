@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from auto_mas_core.host.utils import process
+from auto_mas_core.host.utils import is_admin, process
 from auto_mas_core.log_flow import Node
 from auto_mas_core.utils import ProcessRunner, sanitize_log_message
 
@@ -99,9 +99,14 @@ class OkApInstallation:
                 ) from exc
 
             if result.returncode != 0:
-                raise RuntimeError(
-                    f"ok-ap CLI 退出码 {result.returncode}，请查看原生日志"
-                )
+                message = f"ok-ap CLI 退出码 {result.returncode}，请查看原生日志"
+                if _START_ERROR.search(result.stdout) and not is_admin():
+                    message += (
+                        "；当前托管进程未以管理员权限运行，若游戏尚未启动，"
+                        "ok-ap 无法自行启动 PC 游戏。请先在同一桌面正常启动游戏，"
+                        "确认可被 ok-ap 识别后再运行专项"
+                    )
+                raise RuntimeError(message)
             return await asyncio.to_thread(self._read_summary, result.stdout, started)
 
     def _read_summary(self, output: str, started: int) -> DailyResult:
