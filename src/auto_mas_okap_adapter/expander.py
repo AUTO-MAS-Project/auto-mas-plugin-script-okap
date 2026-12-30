@@ -147,9 +147,16 @@ class OkApWorker(AutoProxyWorker):
         cancelled = self.cancelled or self.task_info.info.status == "cancelled"
         status = "已取消" if cancelled else user.status
         message = "任务被用户取消" if cancelled else user.info.result
-        if self.settings is not None and status != "跳过":
-            self.settings.info.last_result = message
+        try:
+            await self._report_result(status, message)
+        finally:
+            # 历史记录和账号结果独立保存，跳过时保留上次实际运行的结果。
+            if self.settings is not None and status != "跳过":
+                self.settings.info.last_result = message
+                await self.settings.commit()
 
+    async def _report_result(self, status: str, message: str) -> None:
+        user = self.user_info
         details = ()
         history_details = ()
         if self.result is not None:

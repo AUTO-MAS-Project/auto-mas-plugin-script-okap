@@ -261,10 +261,13 @@ async def test_hooks_retry_and_daily_limit(installation, tmp_path, monkeypatch):
         expander.history = AsyncMock()
         await expander.build_worker(user, account).run()
         await expander.finish()
-        return user.status
+        return user
 
-    assert await dispatch() == "完成"
-    assert await dispatch() == "跳过"
+    completed = await dispatch()
+    assert completed.status == "完成"
+    assert account.info.last_result == completed.info.result
+    assert (await dispatch()).status == "跳过"
+    assert account.info.last_result == completed.info.result
     assert timeline == ["before.cmd", "部分失败", "完成", "after.cmd"]
     assert account.info.usage_count == 1
     stats.assert_awaited_once()
