@@ -7,7 +7,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from auto_mas_core.host.utils import process
+from auto_mas_core.host.utils import is_admin, process
 from auto_mas_core.log_flow import Node
 from auto_mas_core.utils import ProcessRunner, sanitize_log_message
 
@@ -43,6 +43,18 @@ _SECTIONS = {
 }
 # The SDK exposes warning/info, but no stopped/unprocessed display statuses.
 _NODE_TYPES = {"warning": "一键日常 · 已中止", "info": "一键日常 · 未处理"}
+
+
+def _startup_failure_hint(message: str) -> str:
+    if not is_admin():
+        message += (
+            "；当前托管进程未以管理员权限运行，若游戏尚未启动，"
+            "ok-ap 无法自行启动 PC 游戏"
+        )
+    return (
+        message + "；请先在同一桌面正常启动游戏，确认可被 ok-ap 识别后再运行专项"
+        "。如需自动启动，请先确认原生 ok-ap 已识别正确的游戏路径"
+    )
 
 
 @dataclass(frozen=True)
@@ -120,9 +132,10 @@ class OkApInstallation:
                 ) from exc
 
             if result.returncode != 0:
-                raise RuntimeError(
-                    f"ok-ap CLI 退出码 {result.returncode}，请查看原生日志"
-                )
+                message = f"ok-ap CLI 退出码 {result.returncode}，请查看原生日志"
+                if _START_ERROR.search(result.stdout):
+                    message = _startup_failure_hint(message)
+                raise RuntimeError(message)
             return await asyncio.to_thread(self._read_summary, result.stdout, started)
 
     def _read_summary(self, output: str, started: int) -> DailyResult:
@@ -130,7 +143,7 @@ class OkApInstallation:
         if len(paths) != 1:
             if _START_ERROR.search(output):
                 raise RuntimeError(
-                    "ok-ap 未能启动日常任务，请查看原生日志；由 ok-ap 启动游戏时需要管理员权限"
+                    _startup_failure_hint("ok-ap 未能启动日常任务，请查看原生日志")
                 )
             raise RuntimeError(
                 "无法确认本次 ok-ap 日常汇总，请在 ok-ap 的日常任务中启用「生成汇总文件」并查看原生日志"

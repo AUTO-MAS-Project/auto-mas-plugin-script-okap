@@ -9,6 +9,7 @@ from app.models.task import TaskItem, TaskScriptItem, TaskUserItem
 from app.plugin.runtime.discover import _parse_source_package
 from app.plugin.runtime.issue_report import installed_issue_report_rules
 from app.plugin.runtime.loader import load
+from app.plugin.runtime.markers import detect_plugin_marker
 from auto_mas_core import Config, RestoreContext, TaskMode
 from auto_mas_core.host.utils_common_config.restore import build_restore_service
 from auto_mas_core.log_flow import Node
@@ -53,7 +54,9 @@ def write_summary(install, state):
 @pytest.mark.asyncio
 async def test_discovery_and_declarative_setup():
     project = Path(__file__).resolve().parents[1]
-    record = await _parse_source_package(project)
+    marker = detect_plugin_marker(project)
+    assert marker is not None
+    record = await _parse_source_package(project, marker)
     assert record.info.plugin_name == "okap_adapter"
     assert load(record).__name__ == PLUGIN.__name__
     assert PLUGIN.script_type_key == "OkAp"

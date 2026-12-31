@@ -42,10 +42,7 @@ async def test_game_targets_are_not_offered_for_native_accounts():
     for cfg in (OkApConfig.build(), OkApUserConfig.build()):
         await cfg.activate()
         assert cfg.game.game_id == "-"
-        assert any(
-            getattr(tag, "visibility", None) == UiVisibility.HIDE
-            for tag in type(cfg).model_fields["game"].metadata
-        )
+        assert cfg._ui_visibility("game", "game_id") == UiVisibility.HIDE
     assert (
         OkApUserConfig.build(info={"mode": "脚本"}).info.mode == UserConfigMode.SCRIPT
     )

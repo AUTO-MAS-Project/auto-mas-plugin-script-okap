@@ -187,6 +187,8 @@ jobs:
       matrix:
         host: ${{ fromJSON(needs.build.outputs.hosts) }}
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -211,13 +213,24 @@ jobs:
           name: ${{ inputs.artifact_name }}
           path: dist
 
-      - name: 安装锁定的真实宿主环境、验证同一份 wheel
+      - name: 使用选定的宿主运行源码测试
         shell: pwsh
         run: |
           uv sync --locked --group dev --project host
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:AUTO_MAS_HOST_SOURCE = (Resolve-Path host).Path
+          uv run --project host --frozen --no-sync python -m pytest tests -q
+
+      - name: 严格检查并安装同一份 wheel，验证安装后行为
+        shell: pwsh
+        run: |
           $wheels = @(Get-ChildItem -LiteralPath dist -Filter '*.whl' -File)
           if ($wheels.Count -ne 1) { throw '应恰好下载一个已构建的 wheel' }
-          uv pip install --no-deps --python host/.venv/Scripts/python.exe $wheels[0].FullName
+          $wheel = $wheels[0].FullName
+          uv run --project host --frozen --no-sync python host/scripts/plugin_compliance_check.py $wheel --mode pr-ci --candidate-origin community --enforcement enforce-strict --target-platform win_amd64 --release --require-non-empty
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          uv pip install --no-deps --python host/.venv/Scripts/python.exe $wheel
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $hostRoot = (Resolve-Path host).Path
           $env:AUTO_MAS_HOST_SOURCE = $hostRoot
           $env:OKAP_TEST_INSTALLED_WHEEL = '1'

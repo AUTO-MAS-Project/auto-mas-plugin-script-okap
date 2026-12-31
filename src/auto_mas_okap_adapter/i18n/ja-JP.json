@@ -1,4 +1,6 @@
 {
+  "plugins.okap_adapter.config.execution_session.label": "実行セッション",
+  "plugins.okap_adapter.config.execution_session.target.label": "既定の実行セッション",
   "plugins.okap_adapter.config.info.label": "インストール設定",
   "plugins.okap_adapter.config.info.name.label": "名前",
   "plugins.okap_adapter.config.info.enabled.label": "アカウントを有効にする",
@@ -22,8 +24,13 @@
   "plugins.okap_adapter.config.notify.if_send_statistic.tip": "実行終了後に結果をこのアカウントの通知先へ送信します。オフにすると、このアカウントには通知が届きません。",
   "plugins.okap_adapter.config.notify.push_log_mode.tip": "タスクの詳細を送信しない、個別に送信する、またはまとめて送信するかを選択します。",
   "plugins.okap_adapter.config.info.root_path.tip": "ok-ap のインストール先フォルダーを選択します。",
+  "plugins.okap_adapter.config.info.find_installation.label": "インストール先を探す",
+  "plugins.okap_adapter.config.info.find_installation.tip": "この PC で登録済みの ok-ap を探します。既存のパスが未設定で候補が一件の場合のみ自動入力します。",
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "タスクが失敗した場合に OBS のリプレイを保存します。",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "このアカウントの実行に対する総制限時間（分）です。すべての再試行を含みます。",
   "plugins.okap_adapter.config.run.retries.tip": "タスクの失敗後に再試行する最大回数です。",
-  "plugins.okap_adapter.config.run.daily_limit.tip": "アカウントごとの 1 日の最大実行回数です。0 は無制限です。"
+  "plugins.okap_adapter.config.run.daily_limit.tip": "アカウントごとの 1 日の最大実行回数です。0 は無制限です。",
+  "plugins.okap_adapter.config.run.manage_pc_game.label": "MAS で PC ゲームを起動",
+  "plugins.okap_adapter.config.run.manage_pc_game.tip": "Azur Promilia の PC クライアントを選択します。MAS がゲーム設定で起動し、ok-ap がアカウントと日課を管理します。無効時は従来の起動方法を使用します。",
+  "plugins.okap_adapter.config.game.game_id.label": "Azur Promilia PC ゲーム"
 }

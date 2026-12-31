@@ -11,6 +11,7 @@ from auto_mas_core import (
     UserEntry,
     UserExpander,
 )
+from auto_mas_core.adapters.script import begin_attempt
 from auto_mas_core.execution_session import is_worker
 from auto_mas_core.host.core_notify_task_content import build_script_statistics_payload
 from auto_mas_core.host.models_schema import HistoryWrite
@@ -22,6 +23,7 @@ from auto_mas_core.utils import get_logger, sanitize_log_message
 from .backup import snapshot
 from .config import OkApConfig, OkApUserConfig
 from .history import attach_replay
+from .pc_game import ensure_pc_game, selected_pc_game
 from .runtime import INSTALLATION_LOCK, DailyResult, OkApInstallation
 
 logger = get_logger("ok-ap 专项")
@@ -79,13 +81,22 @@ class OkApWorker(AutoProxyWorker):
             succeeded = await execute_script_task(path, label)
             await self._log(f"{label}{'完成' if succeeded else '执行失败'}")
 
-    async def _run_attempts(self, install: OkApInstallation) -> str:
+    async def _run_attempts(
+        self,
+        install: OkApInstallation,
+        device: DeviceHandle | None,
+        game_path: Path | None,
+    ) -> str:
         run = self.expander.script_config.run
         try:
             async with asyncio.timeout(run.timeout_minutes * 60):
                 for attempt in range(1, run.retries + 2):
                     self.result = None
+                    begin_attempt(self, attempt)
                     try:
+                        if device is not None and game_path is not None:
+                            await self._log("正在启动所选蓝色星原 PC 游戏")
+                            await ensure_pc_game(device, game_path)
                         self.result = await install.run_daily(run.timeout_minutes)
                         reason = f"ok-ap 日常执行状态：{self.result.state}"
                     except (RuntimeError, OSError) as error:
@@ -118,6 +129,18 @@ class OkApWorker(AutoProxyWorker):
             )
             return
 
+        # Account bindings are deliberately hidden: the batch uses the
+        # script-level (L2) device in the opt-in mode. A missing setting must
+        # not run hooks, archive configs or consume the daily allowance.
+        device = self.expander.device if config.run.manage_pc_game else None
+        try:
+            game_path = selected_pc_game(device) if config.run.manage_pc_game else None
+        except ValueError as error:
+            await self.expander.record_user_state(
+                self.user_info, status="异常", reason=str(error)
+            )
+            return
+
         install = OkApInstallation(root)
         async with INSTALLATION_LOCK:
             install.validate()
@@ -135,7 +158,7 @@ class OkApWorker(AutoProxyWorker):
             f"启动 ok-ap 原生日常任务。日志：{install.work_dir / 'logs' / 'ok-script.log'}"
         )
         try:
-            reason = await self._run_attempts(install)
+            reason = await self._run_attempts(install, device, game_path)
         except ValueError as error:
             reason = str(error)
         if settings is not None:
