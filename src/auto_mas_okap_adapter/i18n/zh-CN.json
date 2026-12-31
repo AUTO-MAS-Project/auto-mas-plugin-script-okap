@@ -1,4 +1,6 @@
 {
+  "plugins.okap_adapter.config.execution_session.label": "执行会话",
+  "plugins.okap_adapter.config.execution_session.target.label": "默认执行会话",
   "plugins.okap_adapter.config.info.label": "安装设置",
   "plugins.okap_adapter.config.info.name.label": "名称",
   "plugins.okap_adapter.config.info.enabled.label": "启用账号",

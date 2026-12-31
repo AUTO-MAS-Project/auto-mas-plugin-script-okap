@@ -1,4 +1,6 @@
 {
+  "plugins.okap_adapter.config.execution_session.label": "Execution session",
+  "plugins.okap_adapter.config.execution_session.target.label": "Default execution session",
   "plugins.okap_adapter.config.info.label": "Installation",
   "plugins.okap_adapter.config.info.name.label": "Name",
   "plugins.okap_adapter.config.info.enabled.label": "Enable account",

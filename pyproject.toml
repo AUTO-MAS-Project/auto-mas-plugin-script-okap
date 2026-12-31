@@ -22,7 +22,7 @@ Upstream = "https://github.com/longer-sausage/ok-ap"
 where = ["src"]
 
 [tool.setuptools.package-data]
-auto_mas_okap_adapter = ["i18n/*.json", "issue-report.json"]
+auto_mas_okap_adapter = ["i18n/*.json", "issue-report.json", "auto_mas_icon.png"]
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib"]
