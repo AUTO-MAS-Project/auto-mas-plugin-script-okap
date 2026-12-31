@@ -24,6 +24,8 @@
   "plugins.okap_adapter.config.notify.if_send_statistic.tip": "运行结束后把结果发送到此账号的通知渠道；关闭后此账号不会收到通知。",
   "plugins.okap_adapter.config.notify.push_log_mode.tip": "不发送任务详情、逐条发送，或汇总后发送。",
   "plugins.okap_adapter.config.info.root_path.tip": "选择 ok-ap 的安装目录。",
+  "plugins.okap_adapter.config.info.find_installation.label": "查找安装",
+  "plugins.okap_adapter.config.info.find_installation.tip": "查找本机已登记的 ok-ap 安装；仅唯一匹配且尚未设置路径时自动填入。",
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "任务失败时保存 OBS 回放。",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "此账号本次运行的总时限（分钟），包含全部重试。",
   "plugins.okap_adapter.config.run.retries.tip": "任务失败后最多重试的次数。",
