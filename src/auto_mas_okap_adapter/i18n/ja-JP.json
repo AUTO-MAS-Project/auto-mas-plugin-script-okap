@@ -1,4 +1,6 @@
 {
+  "plugins.okap_adapter.config.execution_session.label": "実行セッション",
+  "plugins.okap_adapter.config.execution_session.target.label": "既定の実行セッション",
   "plugins.okap_adapter.config.info.label": "インストール設定",
   "plugins.okap_adapter.config.info.name.label": "名前",
   "plugins.okap_adapter.config.info.enabled.label": "アカウントを有効にする",
