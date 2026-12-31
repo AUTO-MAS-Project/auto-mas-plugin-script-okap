@@ -24,6 +24,18 @@ INSTALLATION_LOCK = asyncio.Lock()
 _SECTIONS = {"成功任务:": "success", "失败任务:": "failed", "跳过任务:": "skipped"}
 
 
+def _startup_failure_hint(message: str) -> str:
+    if not is_admin():
+        message += (
+            "；当前托管进程未以管理员权限运行，若游戏尚未启动，"
+            "ok-ap 无法自行启动 PC 游戏"
+        )
+    return (
+        message + "；请先在同一桌面正常启动游戏，确认可被 ok-ap 识别后再运行专项"
+        "。如需自动启动，请先确认原生 ok-ap 已识别正确的游戏路径"
+    )
+
+
 @dataclass(frozen=True)
 class DailyResult:
     state: str
@@ -100,12 +112,8 @@ class OkApInstallation:
 
             if result.returncode != 0:
                 message = f"ok-ap CLI 退出码 {result.returncode}，请查看原生日志"
-                if _START_ERROR.search(result.stdout) and not is_admin():
-                    message += (
-                        "；当前托管进程未以管理员权限运行，若游戏尚未启动，"
-                        "ok-ap 无法自行启动 PC 游戏。请先在同一桌面正常启动游戏，"
-                        "确认可被 ok-ap 识别后再运行专项"
-                    )
+                if _START_ERROR.search(result.stdout):
+                    message = _startup_failure_hint(message)
                 raise RuntimeError(message)
             return await asyncio.to_thread(self._read_summary, result.stdout, started)
 
@@ -114,7 +122,7 @@ class OkApInstallation:
         if len(paths) != 1:
             if _START_ERROR.search(output):
                 raise RuntimeError(
-                    "ok-ap 未能启动日常任务，请查看原生日志；由 ok-ap 启动游戏时需要管理员权限"
+                    _startup_failure_hint("ok-ap 未能启动日常任务，请查看原生日志")
                 )
             raise RuntimeError(
                 "无法确认本次 ok-ap 日常汇总，请在 ok-ap 的日常任务中启用「生成汇总文件」并查看原生日志"
