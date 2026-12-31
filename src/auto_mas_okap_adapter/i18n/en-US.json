@@ -1,4 +1,6 @@
 {
+  "plugins.okap_adapter.config.execution_session.label": "Execution session",
+  "plugins.okap_adapter.config.execution_session.target.label": "Default execution session",
   "plugins.okap_adapter.config.info.label": "Installation",
   "plugins.okap_adapter.config.info.name.label": "Name",
   "plugins.okap_adapter.config.info.enabled.label": "Enable account",
@@ -22,6 +24,8 @@
   "plugins.okap_adapter.config.notify.if_send_statistic.tip": "Send this account's result to its notification channels after each run. When off, this account receives no notifications.",
   "plugins.okap_adapter.config.notify.push_log_mode.tip": "Omit task details, send them individually, or send a summary.",
   "plugins.okap_adapter.config.info.root_path.tip": "Choose the directory where ok-ap is installed.",
+  "plugins.okap_adapter.config.info.find_installation.label": "Find installation",
+  "plugins.okap_adapter.config.info.find_installation.tip": "Find registered ok-ap installations on this computer. Fill the path only when there is one match and no existing path.",
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "Save an OBS replay if the task fails.",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "Total time limit in minutes for this account's run, including all retries.",
   "plugins.okap_adapter.config.run.retries.tip": "Maximum number of retries after a failed task.",

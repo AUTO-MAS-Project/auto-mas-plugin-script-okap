@@ -1,3 +1,5 @@
+import asyncio
+import os
 from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
@@ -10,11 +12,15 @@ from auto_mas_core import (
     FolderPath,
     GameBinding,
     GameEntry,
+    PluginError,
     ScriptEntry,
+    Trigger,
     UiVisibility,
     UserEntry,
     collection,
     select,
+    trigger,
+    trigger_field,
     ui,
     ui_visibility,
 )
@@ -103,8 +109,14 @@ class OkApConfig(ScriptEntry):
     class ScriptInfo(ScriptEntry.Info):
         name: str = "ok-ap"
 
-        root_path: Annotated[FolderPath, legacy(group="Info", name="RootPath")] = Field(
-            default=None, description="ok-ap 安装目录"
+        root_path: Annotated[
+            FolderPath,
+            legacy(group="Info", name="RootPath"),
+            ui(action_ref="info.find_installation"),
+        ] = Field(default=None, description="ok-ap 安装目录")
+
+        find_installation: Trigger = trigger(
+            timeout=30, description="查找本机已登记的 ok-ap 安装"
         )
 
     class Run(ConfigGroup):
@@ -124,3 +136,25 @@ class OkApConfig(ScriptEntry):
 
     run: Run = Field(default_factory=Run, description="运行设置")
     users: ConfigCollection[OkApUserConfig] = collection(OkApUserConfig)
+
+    @trigger_field("info.find_installation")
+    async def _find_installation(self) -> None:
+        from .discovery import discover_installations
+
+        candidates = await asyncio.to_thread(discover_installations)
+        if not candidates:
+            raise PluginError("未找到已登记的 ok-ap 安装，请手动选择安装目录。")
+        current = self.info.root_path
+        if len(candidates) == 1:
+            root = candidates[0]
+            if current is None:
+                self.info.root_path = root
+                await self.commit()
+                return
+            if os.path.normcase(str(current)) == os.path.normcase(str(root)):
+                return
+        choices = "；".join(str(path) for path in candidates)
+        raise PluginError(
+            f"已找到 {len(candidates)} 项 ok-ap 安装：{choices}。"
+            "未更改原目录，请手动选择所需安装目录。"
+        )

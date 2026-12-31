@@ -11,6 +11,7 @@ from auto_mas_core import (
     UserEntry,
     UserExpander,
 )
+from auto_mas_core.adapters.script import begin_attempt
 from auto_mas_core.execution_session import is_worker
 from auto_mas_core.host.core_notify_task_content import build_script_statistics_payload
 from auto_mas_core.host.models_schema import HistoryWrite
@@ -85,6 +86,7 @@ class OkApWorker(AutoProxyWorker):
             async with asyncio.timeout(run.timeout_minutes * 60):
                 for attempt in range(1, run.retries + 2):
                     self.result = None
+                    begin_attempt(self, attempt)
                     try:
                         if device is not None and game_path is not None:
                             await self._log("正在启动所选蓝色星原 PC 游戏")
