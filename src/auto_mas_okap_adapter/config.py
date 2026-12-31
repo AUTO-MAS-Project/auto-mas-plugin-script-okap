@@ -1,5 +1,6 @@
 from datetime import date
 from typing import Annotated, Literal
+from uuid import UUID
 
 from auto_mas_core import (
     AccountGameBinding,
@@ -8,6 +9,7 @@ from auto_mas_core import (
     FilePath,
     FolderPath,
     GameBinding,
+    GameEntry,
     ScriptEntry,
     UiVisibility,
     UserEntry,
@@ -16,8 +18,37 @@ from auto_mas_core import (
     ui,
     ui_visibility,
 )
-from auto_mas_core.host.config import legacy
+from auto_mas_core.host.config import RefField, legacy
 from pydantic import Field
+
+from .pc_game import supports_pc_game
+
+
+class PcGameRef(RefField):
+    def accepts(self, entry: object) -> bool:
+        return isinstance(entry, GameEntry) and supports_pc_game(entry)
+
+
+def pc_game_ref() -> PcGameRef:
+    original = next(
+        item
+        for item in GameBinding.model_fields["game_id"].metadata
+        if isinstance(item, RefField)
+    )
+    return PcGameRef(
+        target=original.target,
+        default=original.default,
+        allow_values=original.allow_values,
+        display_field=original.display_field,
+        on_delete=original.on_delete,
+        on_delete_callback=original.on_delete_callback,
+    )
+
+
+class PcGameBinding(GameBinding):
+    game_id: Annotated[UUID | Literal["-"], pc_game_ref()] = Field(
+        default="-", description="蓝色星原 PC 游戏"
+    )
 
 
 class OkApUserConfig(UserEntry):
@@ -60,9 +91,14 @@ class OkApUserConfig(UserEntry):
 
 
 class OkApConfig(ScriptEntry):
-    game: Annotated[GameBinding, ui(visibility=UiVisibility.HIDE)] = Field(
-        default_factory=GameBinding
-    )
+    game: Annotated[
+        PcGameBinding,
+        ui(
+            visibility=lambda entry: (
+                UiVisibility.SHOW if entry.run.manage_pc_game else UiVisibility.HIDE
+            )
+        ),
+    ] = Field(default_factory=PcGameBinding)
 
     class ScriptInfo(ScriptEntry.Info):
         name: str = "ok-ap"
@@ -72,6 +108,7 @@ class OkApConfig(ScriptEntry):
         )
 
     class Run(ConfigGroup):
+        manage_pc_game: bool = Field(default=False, description="由 MAS 启动 PC 游戏")
         failure_replay_enabled: bool = Field(
             default=False, description="失败时保存 OBS 回放"
         )
