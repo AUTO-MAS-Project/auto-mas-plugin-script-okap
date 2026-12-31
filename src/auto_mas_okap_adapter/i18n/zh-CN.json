@@ -29,5 +29,8 @@
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "任务失败时保存 OBS 回放。",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "此账号本次运行的总时限（分钟），包含全部重试。",
   "plugins.okap_adapter.config.run.retries.tip": "任务失败后最多重试的次数。",
-  "plugins.okap_adapter.config.run.daily_limit.tip": "每个账号每天最多运行的次数；0 表示不限。"
+  "plugins.okap_adapter.config.run.daily_limit.tip": "每个账号每天最多运行的次数；0 表示不限。",
+  "plugins.okap_adapter.config.run.manage_pc_game.label": "由 MAS 启动 PC 游戏",
+  "plugins.okap_adapter.config.run.manage_pc_game.tip": "启用后绑定蓝色星原 PC 客户端，MAS 按所选游戏配置启动；ok-ap 仍管理游戏账号和日常任务。关闭则保持原生启动方式。",
+  "plugins.okap_adapter.config.game.game_id.label": "蓝色星原 PC 游戏"
 }

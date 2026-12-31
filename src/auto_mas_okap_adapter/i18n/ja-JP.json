@@ -29,5 +29,8 @@
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "タスクが失敗した場合に OBS のリプレイを保存します。",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "このアカウントの実行に対する総制限時間（分）です。すべての再試行を含みます。",
   "plugins.okap_adapter.config.run.retries.tip": "タスクの失敗後に再試行する最大回数です。",
-  "plugins.okap_adapter.config.run.daily_limit.tip": "アカウントごとの 1 日の最大実行回数です。0 は無制限です。"
+  "plugins.okap_adapter.config.run.daily_limit.tip": "アカウントごとの 1 日の最大実行回数です。0 は無制限です。",
+  "plugins.okap_adapter.config.run.manage_pc_game.label": "MAS で PC ゲームを起動",
+  "plugins.okap_adapter.config.run.manage_pc_game.tip": "Azur Promilia の PC クライアントを選択します。MAS がゲーム設定で起動し、ok-ap がアカウントと日課を管理します。無効時は従来の起動方法を使用します。",
+  "plugins.okap_adapter.config.game.game_id.label": "Azur Promilia PC ゲーム"
 }

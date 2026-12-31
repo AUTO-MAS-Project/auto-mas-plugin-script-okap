@@ -29,5 +29,8 @@
   "plugins.okap_adapter.config.run.failure_replay_enabled.tip": "Save an OBS replay if the task fails.",
   "plugins.okap_adapter.config.run.timeout_minutes.tip": "Total time limit in minutes for this account's run, including all retries.",
   "plugins.okap_adapter.config.run.retries.tip": "Maximum number of retries after a failed task.",
-  "plugins.okap_adapter.config.run.daily_limit.tip": "Maximum runs per account per day; 0 means unlimited."
+  "plugins.okap_adapter.config.run.daily_limit.tip": "Maximum runs per account per day; 0 means unlimited.",
+  "plugins.okap_adapter.config.run.manage_pc_game.label": "Start the PC game with MAS",
+  "plugins.okap_adapter.config.run.manage_pc_game.tip": "Select an Azur Promilia PC client. MAS starts it using the game configuration; ok-ap still manages accounts and daily tasks. Off keeps native startup.",
+  "plugins.okap_adapter.config.game.game_id.label": "Azur Promilia PC game"
 }
