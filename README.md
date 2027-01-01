@@ -31,6 +31,8 @@
 
 用 AUTO-MAS 手动或定时调度 [ok-ap](https://github.com/longer-sausage/ok-ap) 的「一键日常」。游戏账号和任务配置仍由 ok-ap 管理。
 
+专项图标来自 [ok-ap 官方图标](https://github.com/longer-sausage/ok-ap/blob/31e1103ee8f1778ee930e6d3d254bb8ddb2919c9/icons/icon.png)，经授权缩放适配为 AUTO-MAS 静态图标。
+
 ## 兼容范围
 
 - 支持从 AUTO-MAS 5.10.0-beta.4 起的 5.10 系列（核心 SDK `5.10.0b4` 或更新的兼容版本，Python 3.12）；旧版 AUTO-MAS 5.9 及 beta.1–beta.3 不适用本版本。
