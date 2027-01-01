@@ -14,6 +14,7 @@ from auto_mas_core import (
     GameEntry,
     PluginError,
     ScriptEntry,
+    TagItem,
     Trigger,
     UiVisibility,
     UserEntry,
@@ -23,6 +24,7 @@ from auto_mas_core import (
     trigger_field,
     ui,
     ui_visibility,
+    virtual_field,
 )
 from auto_mas_core.host.config import RefField, legacy
 from pydantic import Field
@@ -63,6 +65,11 @@ class OkApUserConfig(UserEntry):
     )
 
     class Info(UserEntry.Info):
+        remained_day: int = Field(default=-1, ge=-1, le=9999, description="剩余天数")
+        notes: Annotated[str, ui(widget="textarea")] = Field(
+            default="无", description="备注"
+        )
+        success_day: Annotated[date | None, ui(visibility=UiVisibility.HIDE)] = None
         config_path: Annotated[str, ui(visibility=UiVisibility.HIDE)] = ""
         if_quick_config: Annotated[bool, ui(visibility=UiVisibility.HIDE)] = False
         proxy_status: Annotated[str, ui(visibility=UiVisibility.DISABLE)] = ""
@@ -85,6 +92,34 @@ class OkApUserConfig(UserEntry):
     info: Info = Field(default_factory=Info)
     hooks: Hooks = Field(default_factory=Hooks, description="账号前后置脚本")
     notify: Notify = Field(default_factory=Notify)
+
+    @virtual_field("info.tags")
+    def compute_tags(self) -> list[TagItem]:
+        days = self.info.remained_day
+        if days == -1:
+            color = "gold"
+        elif days == 0:
+            color = "red"
+        elif days <= 3:
+            color = "orange"
+        elif days <= 7:
+            color = "yellow"
+        elif days <= 30:
+            color = "blue"
+        else:
+            color = "green"
+        notes = self.info.notes
+        return [
+            *super().compute_tags(),
+            TagItem(
+                text=f"剩余天数：{days}天" if days >= 0 else "剩余天数：无期限",
+                color=color,
+            ),
+            TagItem(
+                text=f"备注：{notes[:20]}..." if len(notes) > 20 else f"备注：{notes}",
+                color="pink",
+            ),
+        ]
 
     @ui_visibility("info.mode")
     def _hide_mode(self) -> UiVisibility:
@@ -126,6 +161,9 @@ class OkApConfig(ScriptEntry):
         )
         timeout_minutes: int = Field(
             default=120, ge=1, le=1440, description="运行时限（分钟）"
+        )
+        hard_timeout_minutes: int = Field(
+            default=0, ge=0, le=9999, description="账号总时限（分钟，0 为关闭）"
         )
         retries: int = Field(default=0, ge=0, le=5, description="失败重试次数")
         daily_limit: int = Field(

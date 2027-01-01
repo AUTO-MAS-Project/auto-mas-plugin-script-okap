@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Literal
@@ -333,3 +334,78 @@ async def test_missing_binding_preserves_daily_allowance_and_hooks(
     snapshot.assert_called_once()
     assert account.info.usage_count == 1
     assert expander2.history.save_user_history.await_args.args[0][0].status == "success"
+
+
+@pytest.mark.asyncio
+async def test_account_hard_timeout_during_bound_game_wait_keeps_lease(
+    tmp_path, monkeypatch
+):
+    install, task, script, uid = await make_dispatch(tmp_path, monkeypatch)
+    target = tmp_path / "AzurPromilia.exe"
+    target.touch()
+    games = ConfigCollection.build(_PcGame)
+    await games.activate()
+    game_id = games.add(_PcGame, payload={"info": {"path": target}})
+    await games.commit()
+    game = games[game_id]
+    control = _GameManager.create_control(config=game, control_class=_PcControl)
+    await control.refresh()
+    device_uid = next(iter(game.devices.keys()))
+    monkeypatch.setitem(config_manager._collections, "games", games)
+    monkeypatch.setattr(Config, "GameConfig", games)
+    manager = _GameManager()
+    monkeypatch.setattr("app.core.GameManager", manager)
+    config = OkApConfig.build(
+        payload={
+            "info": {"root_path": install.root},
+            "run": {"manage_pc_game": True, "hard_timeout_minutes": 7},
+            "game": {"game_id": str(game_id), "device_id": str(device_uid)},
+        }
+    )
+    await config.activate()
+    ticket, device = await acquire_configured_device(
+        config, subscriber_id=uuid4(), usage="hard timeout"
+    )
+    assert ticket is not None and device is not None
+    control.calls = []
+    native = AsyncMock()
+    monkeypatch.setattr(runtime.ProcessRunner, "run_process", native)
+    monkeypatch.setattr(pc_game, "_selected_pids", lambda path: set())
+    monkeypatch.setattr(pc_game, "_window_ready", lambda path: False)
+    timer = asyncio.timeout
+    deadline = None
+
+    def observed_timeout(seconds):
+        nonlocal deadline
+        result = timer(seconds)
+        if seconds == 420:
+            deadline = result
+        return result
+
+    monkeypatch.setattr(workers.asyncio, "timeout", observed_timeout)
+    original_open = control.open
+
+    async def open_then_expire(*args, **kwargs):
+        await original_open(*args, **kwargs)
+        assert deadline is not None
+        deadline.reschedule(asyncio.get_running_loop().time() + 0.02)
+
+    monkeypatch.setattr(control, "open", open_then_expire)
+    close = AsyncMock()
+    monkeypatch.setattr(control, "close", close)
+    try:
+        expander = PLUGIN.decl.expander_class(script, config, device=device)
+        expander.history = AsyncMock()
+        await asyncio.wait_for(expander.run(), 2)
+        assert script.users[uid].status == "异常"
+        assert "7 分钟总时限" in script.users[uid].info.result
+        assert control.calls == [("open", target)]
+        native.assert_not_awaited()
+        close.assert_not_awaited()
+        # The outer L2 owner, not the worker, is responsible for the lease.
+        assert control.device_usage(device_uid) == "hard timeout"
+        expander.history.save_user_history.assert_awaited_once()
+    finally:
+        await manager.unsubscribe(ticket)
+    assert control.device_usage(device_uid) is None
+    close.assert_not_awaited()

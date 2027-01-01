@@ -1,6 +1,6 @@
 import asyncio
 from collections import Counter
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from auto_mas_core import (
@@ -71,6 +71,7 @@ class OkApWorker(AutoProxyWorker):
         self.started_at = datetime.now().astimezone()
         self.result: DailyResult | None = None
         self.logs: list[str] = []
+        self._account_hooks_started = False
 
     async def _log(self, message: str) -> None:
         self.logs.append(message)
@@ -109,14 +110,13 @@ class OkApWorker(AutoProxyWorker):
             return f"ok-ap 超过 {run.timeout_minutes} 分钟运行时限"
         return reason
 
-    async def main_logic(self) -> None:
+    async def _run_account(self, today: date) -> str | None:
         config = self.expander.script_config
         root = config.info.root_path
         if root is None:
             raise ValueError("请选择 ok-ap 安装目录（包含 data 文件夹的目录）")
 
         settings = self.settings
-        today = datetime.now(UTC4).date()
         used = (
             settings.info.usage_count
             if settings and settings.info.usage_day == today
@@ -148,6 +148,7 @@ class OkApWorker(AutoProxyWorker):
             snapshot(install)
 
         if settings is not None:
+            self._account_hooks_started = True
             await self._hook(settings.hooks.before, "账号运行前脚本")
             settings.info.usage_day = today
             settings.info.usage_count = used + 1
@@ -161,8 +162,39 @@ class OkApWorker(AutoProxyWorker):
             reason = await self._run_attempts(install, device, game_path)
         except ValueError as error:
             reason = str(error)
-        if settings is not None:
-            await self._hook(settings.hooks.after, "账号运行后脚本")
+        return reason
+
+    async def main_logic(self) -> None:
+        today = datetime.now(UTC4).date()
+        limit = self.expander.script_config.run.hard_timeout_minutes
+        if limit:
+            timeout = asyncio.timeout(limit * 60)
+            try:
+                async with timeout:
+                    reason = await self._run_account(today)
+            except TimeoutError:
+                if not timeout.expired():
+                    raise
+                self.result = None
+                reason = f"账号运行超过 {limit} 分钟总时限，已终止"
+                await self._log(reason)
+        else:
+            reason = await self._run_account(today)
+
+        if reason is None:
+            return
+        if self.settings is not None and self._account_hooks_started:
+            await self._hook(self.settings.hooks.after, "账号运行后脚本")
+        if (
+            self.settings is not None
+            and self.result is not None
+            and self.result.state == "完成"
+            and self.settings.info.success_day != today
+        ):
+            self.settings.info.success_day = today
+            if self.settings.info.remained_day > 0:
+                self.settings.info.remained_day -= 1
+            await self.settings.commit()
         await self.expander.record_user_state(
             self.user_info,
             status="完成"
@@ -251,6 +283,9 @@ class OkApExpander(UserExpander[OkApConfig]):
         super().__init__(script, config, device=device)
         self.started_at = datetime.now().astimezone()
         self.details = {}
+
+    def can_run_user(self, entry: OkApUserConfig) -> bool:
+        return super().can_run_user(entry) and entry.info.remained_day != 0
 
     async def check(self) -> str | None:
         return None if IS_WINDOWS else "ok-ap 专项需要 Windows"
