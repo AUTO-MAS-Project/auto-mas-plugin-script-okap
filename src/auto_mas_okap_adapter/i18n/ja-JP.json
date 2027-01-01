@@ -1,4 +1,10 @@
 {
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.label": "アカウント総実行時間（分、0 は無効）",
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.tip": "準備、実行前スクリプト、ゲーム待機、すべての再試行を含みます。時間切れで実行を停止しますが、同期設定バックアップは途中で中断できず、実行後スクリプトと後処理は制限の対象外です。0 は従来の制限を使用します。",
+  "plugins.okap_adapter.config.info.remained_day.label": "残り日数",
+  "plugins.okap_adapter.config.info.remained_day.tip": "-1 は無制限、0 は実行停止。同じ UTC+4 日付で最初に成功したときだけ1日消費し、失敗は数えません。",
+  "plugins.okap_adapter.config.info.notes.label": "備考",
+  "plugins.okap_adapter.config.info.notes.tip": "MAS のスケジュール項目を区別します。ok-ap のアカウントは変更しません。",
   "plugins.okap_adapter.config.execution_session.label": "実行セッション",
   "plugins.okap_adapter.config.execution_session.target.label": "既定の実行セッション",
   "plugins.okap_adapter.config.info.label": "インストール設定",

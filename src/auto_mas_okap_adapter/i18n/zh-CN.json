@@ -1,4 +1,10 @@
 {
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.label": "账号总时限（分钟，0 为关闭）",
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.tip": "涵盖准备、前置脚本、游戏等待和全部重试。到期后中止本次运行；同步配置备份不能中途打断，后置脚本和收尾不计入上限。0 保留原有运行时限。",
+  "plugins.okap_adapter.config.info.remained_day.label": "剩余天数",
+  "plugins.okap_adapter.config.info.remained_day.tip": "-1 为不限，0 停止托管；同一天首次成功扣减一次，失败不扣减（UTC+4）。",
+  "plugins.okap_adapter.config.info.notes.label": "备注",
+  "plugins.okap_adapter.config.info.notes.tip": "用于区分 MAS 调度账号，不修改 ok-ap 原生账号。",
   "plugins.okap_adapter.config.execution_session.label": "执行会话",
   "plugins.okap_adapter.config.execution_session.target.label": "默认执行会话",
   "plugins.okap_adapter.config.info.label": "安装设置",

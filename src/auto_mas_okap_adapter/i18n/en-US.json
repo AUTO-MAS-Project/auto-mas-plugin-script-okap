@@ -1,4 +1,10 @@
 {
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.label": "Account hard time limit (minutes; 0 disables)",
+  "plugins.okap_adapter.config.run.hard_timeout_minutes.tip": "Covers preparation, the pre-run hook, game wait and all retries. On timeout the run stops; synchronous config backup cannot be interrupted, and post-run hooks and finalization are outside this limit. 0 keeps the original run time limit.",
+  "plugins.okap_adapter.config.info.remained_day.label": "Remaining days",
+  "plugins.okap_adapter.config.info.remained_day.tip": "-1 is unlimited; 0 disables dispatch. Only the first successful run per UTC+4 day uses one day; failures do not count.",
+  "plugins.okap_adapter.config.info.notes.label": "Notes",
+  "plugins.okap_adapter.config.info.notes.tip": "Identify this MAS scheduling entry without changing native ok-ap accounts.",
   "plugins.okap_adapter.config.execution_session.label": "Execution session",
   "plugins.okap_adapter.config.execution_session.target.label": "Default execution session",
   "plugins.okap_adapter.config.info.label": "Installation",
