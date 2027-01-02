@@ -1,6 +1,6 @@
 import asyncio
 import os
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -27,6 +27,7 @@ from auto_mas_core import (
     virtual_field,
 )
 from auto_mas_core.host.config import RefField, legacy
+from auto_mas_core.host.utils import UTC4
 from pydantic import Field
 
 from .pc_game import supports_pc_game
@@ -109,8 +110,13 @@ class OkApUserConfig(UserEntry):
         else:
             color = "green"
         notes = self.info.notes
+        today = datetime.now(UTC4).date()
+        runs = self.info.usage_count if self.info.usage_day == today else 0
         return [
-            *super().compute_tags(),
+            TagItem(
+                text=f"日常：已运行{runs}次" if runs else "日常：未运行",
+                color="blue" if runs else "orange",
+            ),
             TagItem(
                 text=f"剩余天数：{days}天" if days >= 0 else "剩余天数：无期限",
                 color=color,
