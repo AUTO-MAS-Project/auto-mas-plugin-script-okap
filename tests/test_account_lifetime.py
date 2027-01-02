@@ -163,3 +163,39 @@ async def test_success_days_real_dispatch_and_reloaded_configuration(
     assert config.users[other_id].info.success_day is None
     await config_manager.flush()
     config_manager.unregister_root(config)
+
+
+@pytest.mark.asyncio
+async def test_today_run_tag_follows_utc4_day_without_changing_history(monkeypatch):
+    from auto_mas_okap_adapter import config as settings
+
+    now = datetime(2027, 1, 1, 23, 59, tzinfo=UTC4)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now.astimezone(tz)
+
+    monkeypatch.setattr(settings, "datetime", Clock, raising=False)
+    user = OkApUserConfig.build()
+    await user.activate()
+
+    def tags():
+        return user.model_dump(mode="json", context={"audience": "api"})["info"]["tags"]
+
+    assert tags()[0] == {"text": "日常：未运行", "color": "orange"}
+    user.info.usage_day = now.date()
+    user.info.usage_count = 2
+    user.info.proxy_status = "01-01 已运行 2 次"
+    user.info.last_result = "上次运行失败"
+    await user.commit()
+    assert tags()[0] == {"text": "日常：已运行2次", "color": "blue"}
+    assert len(tags()) == 3
+    before = user.model_dump(mode="json", context={"audience": "persist"})
+    now = datetime(2027, 1, 2, 0, 0, tzinfo=UTC4)
+    assert tags()[0] == {"text": "日常：未运行", "color": "orange"}
+    assert user.model_dump(mode="json", context={"audience": "persist"}) == before
+    user.info.usage_day = now.date()
+    user.info.usage_count = 0
+    await user.commit()
+    assert tags()[0] == {"text": "日常：未运行", "color": "orange"}
